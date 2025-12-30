@@ -10,7 +10,6 @@ const Sensor = require("./models/Sensor");
 
 // ================== 2. INIT APLIKASI ==================
 const app = express();
-// Mengambil PORT dari .env, jika tidak ada pakai 3000
 const PORT = process.env.PORT || 3000; 
 
 // ================== 3. MIDDLEWARE ==================
@@ -21,12 +20,11 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, "dist")));
 
 // ================== 4. KONEKSI MONGODB (CLOUD/ATLAS) ==================
-// Mengambil URL dari file .env
 const mongoURI = process.env.MONGO_URI;
 
 if (!mongoURI) {
   console.error("❌ FATAL ERROR: Variabel MONGO_URI tidak ditemukan di .env");
-  process.exit(1); // Stop aplikasi jika tidak ada koneksi DB
+  process.exit(1);
 }
 
 mongoose
@@ -47,6 +45,7 @@ app.post("/api/sensor", async (req, res) => {
   try {
     const { ntu, suhu, ph } = req.body;
 
+    // Validasi data sederhana
     if (ntu === undefined || suhu === undefined || ph === undefined) {
       return res.status(400).json({ message: "Data sensor tidak lengkap" });
     }
@@ -80,6 +79,16 @@ app.post("/api/sensor", async (req, res) => {
 // --- B. GET: Frontend Mengambil Data Terbaru ---
 app.get("/api/sensor", async (req, res) => {
   try {
+    // ============================================================
+    // 🔥 HEADER ANTI-CACHE (WAJIB UTK VERCEL) 🔥
+    // Memaksa server untuk tidak menyimpan data lama
+    // ============================================================
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    res.setHeader('Surrogate-Control', 'no-store');
+    // ============================================================
+
     const dataTerbaru = await Sensor.findOne().sort({ waktu: -1 });
 
     if (!dataTerbaru) {
@@ -104,10 +113,9 @@ app.get(/.*/, (req, res) => {
 });
 
 // ================== 7. JALANKAN SERVER ==================
-// ... kode app.listen yang lama biarin aja ...
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Server berjalan di port ${PORT}`);
 });
 
-// TAMBAHKAN INI DI BARIS PALING BAWAH:
+// PENTING UTK VERCEL SERVERLESS FUNCTION
 module.exports = app;
