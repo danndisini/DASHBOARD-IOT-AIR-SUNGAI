@@ -104,7 +104,10 @@ app.get(/.*/, (req, res) => {
 });
 
 // ================== 7. JALANKAN SERVER ==================
+// ... kode app.listen yang lama biarin aja ...
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Server berjalan di port ${PORT}`);
-  console.log(`🌐 Akses Lokal: http://localhost:${PORT}`);
 });
+
+// TAMBAHKAN INI DI BARIS PALING BAWAH:
+module.exports = app;
